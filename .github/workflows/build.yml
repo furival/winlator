@@ -18,22 +18,15 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Find gradlew and build
+      - name: Install Gradle and build app
         run: |
-          ls -la
-          GW=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
-          echo "Found gradlew: $GW"
-          if [ -z "$GW" ]; then
-            echo "gradlew not found in repo"
-            exit 1
-          fi
-          DIR=$(dirname "$GW")
-          chmod +x "$GW"
-          (cd "$DIR" && ./gradlew assembleDebug --no-daemon)
+          sudo apt-get update
+          sudo apt-get install -y gradle
+          gradle -p app assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: winlator-debug-apk
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: app/build/outputs/apk/debug/*.apk
           
