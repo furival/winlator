@@ -18,15 +18,22 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Find gradlew and build
+        run: |
+          ls -la
+          GW=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
+          echo "Found gradlew: $GW"
+          if [ -z "$GW" ]; then
+            echo "gradlew not found in repo"
+            exit 1
+          fi
+          DIR=$(dirname "$GW")
+          chmod +x "$GW"
+          (cd "$DIR" && ./gradlew assembleDebug --no-daemon)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: winlator-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
           
